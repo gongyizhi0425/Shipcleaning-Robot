@@ -37,3 +37,14 @@ simulation/optimization_results/
 
 # Generated map artifacts (keep this commented if you want to version maps)
 # simulation/map/
+
+# AI 模型文件 / Large model files (存放于网盘，不入 git)
+**/*.onnx
+**/*.tflite
+**/*.engine
+**/*.pt
+**/*.task
+# Deptrum 驱动压缩包
+robot_code/src/deptrum-ros-driver-aurora930-aarch64-0.2.11-source.tar.gz
+# P2117 UWB 二进制可执行文件
+robot_code/src/p2117_ros/launch/core
