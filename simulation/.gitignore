@@ -1,0 +1,19 @@
+# Colcon build artifacts
+build/
+install/
+log/
+
+# Weitere ROS/colcon spezifische Dateien
+*.pyc
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.coverage
+
+ ROS Bags - alle rosbag Dateien und Ordner ignorieren
+rosbags/
+*.bag
+*.db3
+rosbag2_*/
+figures/
+optimization_results/

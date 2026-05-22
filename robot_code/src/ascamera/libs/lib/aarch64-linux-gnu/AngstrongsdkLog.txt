@@ -1,0 +1,1 @@
+/home/ubuntu/linux_ros/ros2/./run_ascamera_node.sh: line 71: ros2: command not found

@@ -1,0 +1,6 @@
+port_config:
+  port_name: "/dev/RTK"
+  baudrate: "115200"
+
+# Publish interval in seconds (default was 2.0, now 0.05 = 20Hz)
+pub_frequency: 20

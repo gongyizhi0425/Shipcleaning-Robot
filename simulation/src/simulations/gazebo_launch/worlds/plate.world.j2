@@ -1,0 +1,282 @@
+<?xml version="1.0"?>
+{# Jinja2 template for plate.world - Parameters from sim_params.yaml #}
+<sdf version="1.9">
+    <world name="default">
+        
+        <plugin filename="libignition-gazebo-imu-system.so"
+                name="ignition::gazebo::systems::Imu">
+        </plugin>
+
+        <physics name="plastic_wheel_physics" type="bullet">
+            <!-- TIMING OPTIMIZATION -->
+            <max_step_size>{{ max_step_size | default(0.001) }}</max_step_size>
+            <real_time_factor>{{ real_time_factor | default(1.0) }}</real_time_factor>
+            <real_time_update_rate>1000</real_time_update_rate>
+            <gravity>0 0 -9.81</gravity>
+            <!-- Bullet-specific settings -->
+            <bullet>
+                <solver>
+                    <type>btSequentialImpulseConstraintSolver</type>
+                    <min_batch_size>128</min_batch_size>
+                    <split_impulse>1</split_impulse>
+                    <split_impulse_penetration_threshold>-0.01</split_impulse_penetration_threshold>
+                </solver>
+                <constraints>
+                    <cfm>{{ world_cfm | default(0.00001) }}</cfm>
+                    <erp>{{ world_erp | default(0.2) }}</erp>
+                </constraints>
+            </bullet>
+        </physics>
+
+        <!-- System plugins for IGN GZ simulation -->
+        <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"></plugin>
+        <plugin filename="libignition-gazebo-user-commands-system.so" name="ignition::gazebo::systems::UserCommands"></plugin>
+        <plugin filename="libignition-gazebo-scene-broadcaster-system.so" name="ignition::gazebo::systems::SceneBroadcaster"></plugin>
+        
+        <!-- Plugins for GUI components -->
+        <gui fullscreen="0">
+            <!-- 3D scene -->
+            <plugin filename="GzScene3D" name="3D View">
+                <ignition-gui>
+                <title>3D View</title>
+                <property type="bool" key="showTitleBar">false</property>
+                <property type="string" key="state">docked</property>
+                </ignition-gui>
+                <engine>ogre2</engine>
+                <scene>scene</scene>
+                <ambient_light>1.0 1.0 1.0</ambient_light>
+                <background_color>0.8 0.8 0.8</background_color>
+                <camera_pose>-6 0 6 0 0.5 0</camera_pose>
+            </plugin>
+            <!-- World control -->
+            <plugin filename="WorldControl" name="World control">
+                <ignition-gui>
+                <title>World control</title>
+                <property type="bool" key="showTitleBar">false</property>
+                <property type="bool" key="resizable">false</property>
+                <property type="double" key="height">72</property>
+                <property type="double" key="width">121</property>
+                <property type="double" key="z">1</property>
+                <property type="string" key="state">floating</property>
+                <anchors target="3D View">
+                <line own="left" target="left"/>
+                <line own="bottom" target="bottom"/>
+                </anchors>
+                </ignition-gui>
+                <play_pause>true</play_pause>
+                <step>true</step>
+                <start_paused>true</start_paused>
+                <service>/world/default/control</service>
+                <stats_topic>/world/default/stats</stats_topic>  
+            </plugin>
+            <!-- World statistics -->
+            <plugin filename="WorldStats" name="World stats">
+                <ignition-gui>
+                <title>World stats</title>
+                <property type="bool" key="showTitleBar">false</property>
+                <property type="bool" key="resizable">false</property>
+                <property type="double" key="height">110</property>
+                <property type="double" key="width">290</property>
+                <property type="double" key="z">1</property>
+                <property type="string" key="state">floating</property>
+                <anchors target="3D View">
+                <line own="right" target="right"/>
+                <line own="bottom" target="bottom"/>
+                </anchors>
+                </ignition-gui>
+                <sim_time>true</sim_time>
+                <real_time>true</real_time>
+                <real_time_factor>true</real_time_factor>
+                <iterations>true</iterations>
+                <topic>/world/default/stats</topic>
+            </plugin>
+            <!-- Entity tree -->
+            <plugin filename="EntityTree" name="Entity tree">
+                <ignition-gui>
+                <property type="bool" key="showTitleBar">false</property>
+                <property type="string" key="state">docked</property>
+                </ignition-gui>
+            </plugin>
+            <!-- Component inspector -->
+            <plugin filename="ComponentInspector" name="Component inspector"></plugin>
+            <!-- Transform control -->
+            <plugin filename="TransformControl" name="Transform Control"></plugin>
+        </gui>
+
+        <!-- Sun (optional, for lighting) -->
+        <include>
+            <uri>https://fuel.ignitionrobotics.org/1.0/OpenRobotics/models/Sun</uri>
+        </include>
+
+        <!-- Your plate as GROUND -->
+        <model name="plate">
+            <static>true</static>
+            <!-- Set to z=0, as it is now the main ground -->
+            <pose>0 0 0 0 0 0</pose>
+            <link name="link">
+                <collision name="collision">
+                    <geometry>
+                        <box>
+                            <size>10 10 0.05</size>
+                        </box>
+                    </geometry>
+                    <surface>
+                        <contact>
+                                <stiffness>{{ world_kp | default(1e7) }}</stiffness>
+                                <damping>{{ world_kd | default(1e3) }}</damping>
+                                <max_vel>5.0</max_vel>
+                                <min_depth>{{ world_min_depth | default(0.0005) }}</min_depth>
+                                <!-- Bullet-spezifische Parameter -->
+                                <bullet>
+                                    <soft_cfm>{{ world_soft_cfm | default(0.001) }}</soft_cfm>
+                                    <soft_erp>{{ world_soft_erp | default(0.2) }}</soft_erp>
+                                </bullet>
+                        </contact>
+                        <friction>
+                                <mu>{{ world_mu1 | default(1.0) }}</mu>
+                                <mu2>{{ world_mu2 | default(0.8) }}</mu2>
+                                <slip1>{{ world_slip1 | default(0.1) }}</slip1>
+                                <slip2>{{ world_slip2 | default(0.1) }}</slip2>
+                                <!-- Bullet-spezifische Reibung -->
+                                <bullet>
+                                    <rolling_friction>{{ world_rolling_friction | default(0.01) }}</rolling_friction>
+                                    <spinning_friction>{{ world_spinning_friction | default(0.005) }}</spinning_friction>
+                                </bullet>
+                        </friction>
+                    </surface>
+                </collision>
+                <visual name="visual">
+                    <geometry>
+                        <box>
+                            <size>10 10 0.05</size>
+                        </box>
+                    </geometry>
+                    <material>
+                        <ambient>0.2 0.2 0.8 1</ambient>
+                        <diffuse>0.2 0.2 0.8 1</diffuse>
+                        <specular>0.8 0.8 0.8 1</specular>
+                    </material>
+                </visual>
+                
+                <!-- 10cm high walls around the plate -->
+                
+                <!-- North wall -->
+                <collision name="north_wall_collision">
+                    <geometry>
+                        <box>
+                            <size>10 0.1 0.1</size>
+                        </box>
+                    </geometry>
+                    <pose>0 5.05 0.025 0 0 0</pose>
+                    <surface>
+                        <friction>
+                            <mu>0.5</mu>
+                            <mu2>0.3</mu2>
+                        </friction>
+                    </surface>
+                </collision>
+                <visual name="north_wall_visual">
+                    <geometry>
+                        <box>
+                            <size>10 0.1 0.1</size>
+                        </box>
+                    </geometry>
+                    <pose>0 5.05 0.025 0 0 0</pose>
+                    <material>
+                        <ambient>0.8 0.2 0.2 1</ambient>
+                        <diffuse>0.8 0.2 0.2 1</diffuse>
+                        <specular>0.8 0.8 0.8 1</specular>
+                    </material>
+                </visual>
+                
+                <!-- South wall -->
+                <collision name="south_wall_collision">
+                    <geometry>
+                        <box>
+                            <size>10 0.1 0.1</size>
+                        </box>
+                    </geometry>
+                    <pose>0 -5.05 0.025 0 0 0</pose>
+                    <surface>
+                        <friction>
+                            <mu>0.5</mu>
+                            <mu2>0.3</mu2>
+                        </friction>
+                    </surface>
+                </collision>
+                <visual name="south_wall_visual">
+                    <geometry>
+                        <box>
+                            <size>10 0.1 0.1</size>
+                        </box>
+                    </geometry>
+                    <pose>0 -5.05 0.025 0 0 0</pose>
+                    <material>
+                        <ambient>0.8 0.2 0.2 1</ambient>
+                        <diffuse>0.8 0.2 0.2 1</diffuse>
+                        <specular>0.8 0.8 0.8 1</specular>
+                    </material>
+                </visual>
+                
+                <!-- East wall -->
+                <collision name="east_wall_collision">
+                    <geometry>
+                        <box>
+                            <size>0.1 10 0.1</size>
+                        </box>
+                    </geometry>
+                    <pose>5.05 0 0.025 0 0 0</pose>
+                    <surface>
+                        <friction>
+                            <mu>0.5</mu>
+                            <mu2>0.3</mu2>
+                        </friction>
+                    </surface>
+                </collision>
+                <visual name="east_wall_visual">
+                    <geometry>
+                        <box>
+                            <size>0.1 10 0.1</size>
+                        </box>
+                    </geometry>
+                    <pose>5.05 0 0.025 0 0 0</pose>
+                    <material>
+                        <ambient>0.8 0.2 0.2 1</ambient>
+                        <diffuse>0.8 0.2 0.2 1</diffuse>
+                        <specular>0.8 0.8 0.8 1</specular>
+                    </material>
+                </visual>
+                
+                <!-- West wall -->
+                <collision name="west_wall_collision">
+                    <geometry>
+                        <box>
+                            <size>0.1 10 0.1</size>
+                        </box>
+                    </geometry>
+                    <pose>-5.05 0 0.025 0 0 0</pose>
+                    <surface>
+                        <friction>
+                            <mu>0.5</mu>
+                            <mu2>0.3</mu2>
+                        </friction>
+                    </surface>
+                </collision>
+                <visual name="west_wall_visual">
+                    <geometry>
+                        <box>
+                            <size>0.1 10 0.1</size>
+                        </box>
+                    </geometry>
+                    <pose>-5.05 0 0.025 0 0 0</pose>
+                    <material>
+                        <ambient>0.8 0.2 0.2 1</ambient>
+                        <diffuse>0.8 0.2 0.2 1</diffuse>
+                        <specular>0.8 0.8 0.8 1</specular>
+                    </material>
+                </visual>
+            </link>
+        </model>
+        
+    </world>
+</sdf>

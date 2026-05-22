@@ -1,0 +1,6 @@
+port_config:
+  port_name: "/dev/RTK"
+  baudrate: "115200"
+
+
+linktrack_publish_interval: 0.05

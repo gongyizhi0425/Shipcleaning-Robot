@@ -1,0 +1,25 @@
+recording:
+  ros__parameters:
+    topics:
+      - '/controller/cmd_vel'
+      - '/ros_robot_controller/imu_raw'
+      - '/imu' 
+      - '/imu_corrected'
+      - '/uwb_pose'
+      - '/odom'
+      - '/odom_raw'
+      - '/odom_rough'
+      - '/odometry/filtered'
+      - '/joint_states'
+      - '/tf'
+      - '/tf_static'
+      - '/uwb_pose_viz'
+    storage: 'sqlite3'
+    max_bag_size: 100000000
+    compression: 'message'
+    default_directory: '~/rosbags'
+    qos_profile_overrides:
+      /uwb_pose:
+        reliability: best_effort
+      /uwb_pose_viz:
+        reliability: best_effort

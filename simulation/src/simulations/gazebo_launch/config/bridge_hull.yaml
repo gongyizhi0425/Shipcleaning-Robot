@@ -1,0 +1,37 @@
+
+
+- topic_name: /odom_raw_encoder_clean
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry  
+  direction: GZ_TO_ROS
+
+
+- topic_name: /joint_states_sim
+  ros_type_name: sensor_msgs/msg/JointState
+  gz_type_name: gz.msgs.Model
+  direction: GZ_TO_ROS
+
+#  ros_topic_name: /tf
+#  gz_topic_name: /world/hull.world/pose/info
+#  ros_type_name: tf2_msgs/msg/TFMessage
+#  gz_type_name: gz.msgs.Pose_V
+#  direction: GZ_TO_ROS
+
+- gz_topic_name: /world/hull.world/pose/info
+  ros_topic_name: /world/hull_world/pose/info   # 把 . 换成 _
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: gz.msgs.Pose_V
+  direction: GZ_TO_ROS
+
+- ros_topic_name: /wrench_persistent
+  gz_topic_name: /world/hull.world/wrench/persistent
+  ros_type_name: ros_gz_interfaces/msg/EntityWrench  
+  gz_type_name: gz.msgs.EntityWrench 
+  direction: ROS_TO_GZ
+
+# Clear bridge
+- ros_topic_name: /wrench_clear
+  gz_topic_name: /world/hull.world/wrench/clear
+  ros_type_name: ros_gz_interfaces/msg/Entity
+  gz_type_name: gz.msgs.Entity
+  direction: ROS_TO_GZ

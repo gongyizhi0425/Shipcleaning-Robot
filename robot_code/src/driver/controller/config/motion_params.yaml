@@ -1,0 +1,26 @@
+/**:
+  ros__parameters:
+    # STATUS: OPTIMIZABLE (Phase 2A)
+
+    system:
+      publish_rate: 50.0  # Hz
+
+    kinematics:
+      # Correction Factors
+      effective_radius_multiplier: 1.0 
+      effective_width_multiplier: 1.0
+      skid_factor: 1.0 
+
+    process_noise:
+      # DYNAMIC COVARIANCE (The "Alphas")
+      # Uncertainty growth per unit of movement
+      alpha_1: 0.05   # Linear error per meter
+      alpha_2: 0.10   # Angular error per radian
+
+      # STATIC COVARIANCE (The "Floors")
+      # The minimum variance allowed (prevents EKF singularity)
+      min_variance: 0.001
+      
+      # Variance for dimensions we don't calculate (Z, Roll, Pitch)
+      # We give them a tiny value so EKF doesn't crash on "0 variance"
+      unused_dimension_variance: 0.000000001

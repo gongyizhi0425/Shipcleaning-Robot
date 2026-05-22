@@ -1,0 +1,42 @@
+services:
+  mentorpi_barebone:
+    build: 
+      context: .
+      network: host
+    container_name: wowbao_sim
+    privileged: true
+    network_mode: host
+    volumes:
+      - ./src:/root/ros2_ws/src
+      - ./rosbags:/root/ros2_ws/rosbags   
+      - ./figures:/root/ros2_ws/figures
+      - ./optimization_results:/root/ros2_ws/optimization_results
+      - ./map:/root/ros2_ws/map  
+      - /dev:/dev
+      - /tmp/.X11-unix:/tmp/.X11-unix$
+    environment:
+      - need_compile=False
+      - MACHINE_TYPE=MentorPi_Tank
+      - LIDAR_TYPE=none
+      - DEPTH_CAMERA_TYPE=none
+      - ASR_LANGUAGE=Chinese
+      - ROS_DOMAIN_ID=0
+      - DISPLAY=${DISPLAY}
+      - HOST=/
+      - MASTER=/
+      - XDG_RUNTIME_DIR=/tmp/runtime-root
+    command:
+      - "bash"
+      - "-c"
+      - >-
+          source /opt/ros/humble/setup.bash &&
+          cd /root/ros2_ws &&
+          colcon build --packages-select \
+            wowbao_description \
+            ros_robot_controller_msgs \
+            gazebo_map_creator \
+            gazebo_map_creator_interface \
+            sdk \
+            gazebo_launch &&
+          source install/setup.bash &&
+          ros2 launch gazebo_launch start_gazebo.launch.py

@@ -1,0 +1,17 @@
+recording:
+  ros__parameters:
+    topics:
+      - '/controller/cmd_vel'
+      - '/ros_robot_controller/imu_raw'
+      - '/imu' 
+      - '/imu_corrected'
+      - '/uwb_pose'
+      - '/odom'
+      - '/odom_raw'
+      - '/odometry/filtered'
+      - '/odom_rough'
+      - '/uwb_pose_viz'
+    storage: 'sqlite3'
+    max_bag_size: 100000000
+    compression: 'message'
+    default_directory: '/root/ros2_ws/rosbags'

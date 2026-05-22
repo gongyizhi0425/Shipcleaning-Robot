@@ -1,0 +1,39 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.agents/
+.codex/
+.vscode/
+**/.vscode/
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.swp
+**/*.swo
+**/.pytest_cache/
+**/*.egg-info/
+
+# Git metadata accidentally copied from nested repos
+**/.git
+**/.gitmodules
+
+# ROS 2 / colcon build artifacts
+**/build/
+**/install/
+**/log/
+**/.colcon/
+
+# Runtime / generated data
+robot_code/rosbags/
+robot_code/figures/
+simulation/rosbags/
+simulation/figures/
+simulation/optimization_results/
+**/*.bag
+**/*.db3
+**/rosbag2_*/
+
+# Generated map artifacts (keep this commented if you want to version maps)
+# simulation/map/

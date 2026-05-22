@@ -1,0 +1,6 @@
+# Ignore ModemManager for ttyACM0 device
+# STM32 soll weiterhin mit ACM laufen
+KERNEL=="ttyACM*", SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", ATTRS{serial}=="596F058464", SYMLINK+="stm32_1"
+
+# RTK soll mit CH343 laufen
+KERNEL=="ttyUSB*", SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", ATTRS{serial}=="5B2E012148", SYMLINK+="RTK"

@@ -1,0 +1,55 @@
+gazebo_launch:
+  spawn_x: 0.0
+  spawn_y: 2.55
+  spawn_z: 2.55
+  spawn_roll: -1.57
+  spawn_pitch: 0.0
+  spawn_yaw: 0.0
+  spawn_delay: 1
+  robot_description: wowbao_hull.sdf
+  robot_name: wowbao
+  real_time_factor: 1.0
+physics:
+  mu1: 20
+  mu2: 20
+  ball_mu1: 0.5
+  ball_mu2: 0.5
+  kp: 92139.84741091501
+  kd: 460.9813941946552
+  min_depth: 0.001
+  slip1: 0.0014247310654408772
+  slip2: 0.05
+  wheel_x_pos: -0.09212951967873136
+  ball_x_pos: 0.07130030187530689
+  wheel_mass: 5.1
+  ball_mass: 0.05
+   # ❌ 缺失的 Bullet 接触参数
+  soft_cfm: 0.0001          # Bullet 软 CFM
+  soft_erp: 0.8           # Bullet 软 ERP
+  rolling_friction: 0   # 滚动摩擦
+  spinning_friction: 0 # 旋转摩擦
+  wheel_inertia:
+  - 3.125e-05
+  - 5.208e-05
+  - 3.125e-05
+  ball_inertia:
+  - 5.0e-06
+  - 5.0e-06
+  - 5.0e-06
+actuators:
+  motor_delay: 0.0
+  damping_left: 0
+  damping_right: 0
+  friction_left: 0
+  friction_right: 0
+  max_effort: 5
+  lateral_asymmetry: 0.00035691786382834425
+  longitudinal_gain: 1.0
+  yaw_gain: 0.75
+  imu_gyro_std: 0.054887
+  imu_gyro_z_mean: 0.0
+  imu_gyro_z_bias_mean: -0.010768
+  imu_gyro_z_bias_stddev: 0.112182
+world:
+  contact_surface_layer: 0.001
+  max_step_size: 0.001

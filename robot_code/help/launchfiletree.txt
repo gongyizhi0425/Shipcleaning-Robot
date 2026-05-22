@@ -1,0 +1,90 @@
+📁 src/bringup/launch/bringup.launch.py
+├── 🟢 Node(package='bringup', executable='startup_check')
+├── 🚀 Includes: src/controller/launch/controller.launch.py
+│   ├── 🚀 Includes: src/driver/controller/launch/odom_publisher.launch.py
+│   │   ├── 🚀 Includes: src/simulations/mentorpi_description/launch/robot_description.launch.py
+│   │   │   ├── 🟢 Node(package='joint_state_publisher', executable='joint_state_publisher')
+│   │   │   ├── 🟢 Node(package='robot_state_publisher', executable='robot_state_publisher')
+│   │   │   ├── 🟢 Node(package='joint_state_publisher_gui', executable='joint_state_publisher_gui')
+│   │   │   └── 🚀 Includes: src/simulations/mentorpi_description/launch/rviz.launch.py
+│   │   │       └── 🟢 Node(package='rviz2', executable='rviz2')
+│   │   ├── 🚀 Includes: src/driver/ros_robot_controller/launch/ros_robot_controller.launch.py
+│   │   │   └── 🟢 Node(package='ros_robot_controller', executable='ros_robot_controller')
+│   │   └── 🟢 Node(package='controller', executable='odom_publisher')
+│   ├── 🚀 Includes: src/peripherals/launch/imu_filter.launch.py
+│   │   ├── 🟢 (Timer 5s) Node(package='imu_calib', executable='apply_calib')
+│   │   └── 🟢 (Timer 5s) Node(package='imu_complementary_filter', executable='complementary_filter_node')
+│   ├── 🟢 Node(package='robot_localization', name='ekf_filter_node') (Local Odom EKF)
+│   └── 🟢 Node(package='robot_localization', name='ekf_filter_node_global') (Global Map EKF)
+├── 🚀 Includes: src/peripherals/launch/lidar.launch.py
+│   └── 🚀 Includes: [LIDAR_TYPE driver, e.g., ms200_scan.launch.py or ldlidar_LD19.launch.py]
+│       └── 🟢 Node(package='[driver_pkg]', executable='[driver_node]')
+├── 🤖 Executable: ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+├── 🟢 Node(package='web_video_server', executable='web_video_server')
+├── 🚀 Includes: src/app/launch/start_app.launch.py
+│   ├── 🚀 Includes: src/app/launch/lidar_node.launch.py
+│   │   ├── 🟢 Node(package='app', executable='lidar_controller')
+│   │   ├── 🚀 (if debug) Includes: src/peripherals/launch/lidar.launch.py
+│   │   └── 🚀 (if debug) Includes: src/controller/launch/controller.launch.py
+│   ├── 🚀 Includes: src/app/launch/line_following_node.launch.py
+│   │   ├── 🟢 Node(package='app', executable='line_following')
+│   │   ├── 🚀 (if debug) Includes: src/peripherals/launch/lidar.launch.py
+│   │   ├── 🚀 (if debug) Includes: src/peripherals/launch/depth_camera.launch.py
+│   │   └── 🚀 (if debug) Includes: src/controller/launch/controller.launch.py
+│   ├── 🚀 Includes: src/app/launch/object_tracking_node.launch.py
+│   │   ├── 🟢 Node(package='app', executable='object_tracking')
+│   │   ├── 🚀 (if debug) Includes: src/peripherals/launch/depth_camera.launch.py
+│   │   └── 🚀 (if debug) Includes: src/controller/launch/controller.launch.py
+│   └── 🚀 Includes: src/app/launch/hand_gesture_node.launch.py
+│       ├── 🟢 Node(package='app', executable='hand_trajectory')
+│       ├── 🟢 Node(package='app', executable='hand_gesture')
+│       ├── 🚀 (if debug) Includes: src/peripherals/launch/depth_camera.launch.py
+│       └── 🚀 (if debug) Includes: src/controller/launch/controller.launch.py
+├── 🚀 Includes: src/peripherals/launch/joystick_control.launch.py
+│   ├── 🟢 Node(package='joy', executable='joy_node')
+│   └── 🟢 Node(package='peripherals', executable='joystick_control')
+└── 🚀 Includes: src/driver/controller/launch/init_pose.launch.py
+    └── 🟢 Node(package='controller', executable='init_pose')
+
+
+
+
+    📁 src/slam/launch/slam.launch.py
+├── 🚀 Includes: src/slam/launch/include/robot.launch.py
+│   ├── 🚀 Includes: src/controller/launch/controller.launch.py (See hierarchy above)
+│   ├── 🚀 (if use_depth_camera) Includes: src/peripherals/launch/depth_camera.launch.py
+│   │   └── 🚀 Includes: [CAMERA_TYPE driver, e.g., ascamera.launch.py or aurora930.launch.py]
+│   │       └── 🟢 Node(package='[driver_pkg]', executable='[driver_node]')
+│   ├── 🚀 (unless use_depth_camera) Includes: src/peripherals/launch/lidar.launch.py
+│   │   └── 🚀 Includes: [LIDAR_TYPE driver, e.g., ms200_scan.launch.py or ldlidar_LD19.launch.py]
+│   │       └── 🟢 Node(package='[driver_pkg]', executable='[driver_node]')
+│   └── 🚀 (if use_joy) Includes: src/peripherals/launch/joystick_control.launch.py
+│       ├── 🟢 Node(package='joy', executable='joy_node')
+│       └── 🟢 Node(package='peripherals', executable='joystick_control')
+└── 🚀 (Timer 10s) Includes: src/slam/launch/include/slam_base.launch.py
+    └── 🟢 Node(package='slam_toolbox', executable='sync_slam_toolbox_node')
+
+
+
+
+    📁 src/navigation/launch/navigation.launch.py
+├── 🚀 Includes: src/slam/launch/include/robot.launch.py (Re-uses the same robot setup as SLAM)
+│   ├── 🚀 Includes: src/controller/launch/controller.launch.py (See hierarchy above)
+│   ├── 🚀 (if use_depth_camera) Includes: src/peripherals/launch/depth_camera.launch.py
+│   └── 🚀 (unless use_depth_camera) Includes: src/peripherals/launch/lidar.launch.py
+│   └── 🚀 (if use_joy) Includes: src/peripherals/launch/joystick_control.launch.py
+└── 🚀 (Timer 10s) Includes: src/navigation/launch/include/bringup.launch.py
+    ├── 🟢 Node(package='rclcpp_components', name='nav2_container') (This is a component container)
+    ├── 🚀 Includes: src/navigation/launch/include/localization.launch.py
+    │   ├── 🔵 Loads ComposableNode(package='nav2_map_server', name='map_server')
+    │   ├── 🔵 Loads ComposableNode(package='nav2_amcl', name='amcl')
+    │   └── 🔵 Loads ComposableNode(package='nav2_lifecycle_manager', name='lifecycle_manager_localization')
+    └── 🚀 Includes: src/navigation/launch/include/navigation_base.launch.py
+        ├── 🔵 Loads ComposableNode(package='nav2_controller', name='controller_server')
+        ├── 🔵 Loads ComposableNode(package='nav2_smoother', name='smoother_server')
+        ├── 🔵 Loads ComposableNode(package='nav2_planner', name='planner_server')
+        ├── 🔵 Loads ComposableNode(package='nav2_behaviors', name='behavior_server')
+        ├── 🔵 Loads ComposableNode(package='nav2_bt_navigator', name='bt_navigator')
+        ├── 🔵 Loads ComposableNode(package='nav2_waypoint_follower', name='waypoint_follower')
+        ├── 🔵 Loads ComposableNode(package='nav2_velocity_smoother', name='velocity_smoother')
+        └── 🔵 Loads ComposableNode(package='nav2_lifecycle_manager', name='lifecycle_manager_navigation')

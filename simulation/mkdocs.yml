@@ -1,0 +1,25 @@
+site_name: "Wowbao src Code Documentation"
+theme:
+  name: material
+plugins:
+  - search
+  - mermaid2
+markdown_extensions:
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+
+
+nav:
+  - Überblick: index.md
+  - Edge Nodes: 
+      - IMU: arch_edge_nodes/imu_msgs.md
+      - Motor: arch_edge_nodes/motor_srv.md
+  - STM32:
+      - Topologie: arch_STM32/topologie.md
+  - src: 
+      - Overview: arch_src/Overview.md
+      - Navigation: arch_src/navigation_overview_en.md

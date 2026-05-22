@@ -1,0 +1,74 @@
+services:
+  mentorpi_barebone:
+    # 1. Build: Tells Compose to build the Dockerfile in this directory
+    build: 
+      context: .
+      network: host
+    container_name: mentorpi_barebone
+
+    # 2. Hardware Access:
+    # 'privileged: true' gives broad access, keep it for now.
+    privileged: true
+    # 'network_mode: host' is needed for rosbridge/web_video_server.
+    network_mode: host
+
+    # 3. Volume Mount
+    volumes:
+      - ./src:/root/ros2_ws/src
+      - ./rosbags:/root/ros2_ws/rosbags 
+      - ./figures:/root/ros2_ws/figures 
+      - /dev:/dev
+      - /tmp/.X11-unix:/tmp/.X11-unix
+
+    # 4. Environment Variables
+    environment:
+      - need_compile=False
+      - MACHINE_TYPE=MentorPi_Tank
+    #  - LIDAR_TYPE=MS200 # Note: We removed Lidar launch, but keep env for now
+      - LIDAR_TYPE=none
+    #  - DEPTH_CAMERA_TYPE=aurora
+      - DEPTH_CAMERA_TYPE=none
+      - ASR_LANGUAGE=Chinese
+      - ROS_DOMAIN_ID=0
+      - DISPLAY=$DISPLAY
+      - HOST=/
+      - MASTER=/
+
+    # 5. Command to run on startup
+    command:
+      - "bash"
+      - "-c"
+      - >-
+          source /opt/ros/humble/setup.bash &&
+          cd /root/ros2_ws &&
+          colcon build --packages-select \
+            bringup \
+            controller \
+            ros_robot_controller \
+            keyboard_control \
+            ros_robot_controller_msgs \
+            sdk \
+            peripherals \
+            mentorpi_description \
+            imu_calib \
+            navigation \
+            opennav_coverage \
+            opennav_coverage_bt \
+            opennav_coverage_msgs \
+            opennav_coverage_navigator \
+            backported_bt_navigator \
+            fields2cover \
+            costmap_converter \
+            costmap_converter_msgs \
+            teb_local_planner \
+            teb_msgs \
+            serial \
+            nlink_parser_ros2 \
+            nlink_parser_ros2_interfaces \
+            opennav_coverage_wowbao &&
+          source install/setup.bash &&
+          ros2 launch bringup minimal_bringup.launch.py
+
+        
+        # switch the commented line above to the line below to start the full bringup
+    

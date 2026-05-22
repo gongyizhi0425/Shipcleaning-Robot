@@ -1,0 +1,44 @@
+<?xml version="1.0" ?>
+{# Jinja2 template for wowbao.sdf - Parameters from physical_static.yaml and sim_params.yaml #}
+<sdf version="1.9">
+    <model name="wowbao">
+        <static>false</static>
+        <pose>0 0 {{ spawn_z | default(0.2) }} 0 0 0</pose>
+
+        <!-- Square Base -->
+        <link name="base_link">
+        </link>
+      
+
+        <!-- IMU link -->
+        <link name="imu_link">
+        </link>
+
+        <joint name="imu_joint" type="fixed">
+        </joint>
+
+        <!-- ============ Front Omni-Ball (Fixed) ============ -->
+        <link name="central_ball_Link">
+        </link>
+
+        <!-- Fixed joint: front ball to base -->
+        <joint name="central_ball_front_fixed" type="fixed">
+        </joint>
+
+        <!-- ============ Rear Omni-Ball (Fixed) ============ -->
+        <link name="central_ball_rear_Link">
+        </link>
+
+        <!-- Fixed joint: rear ball to base -->
+        <joint name="central_ball_rear_fixed" type="fixed">
+        </joint>
+
+        <!-- Wheel LB -->
+        <link name="wheel_lb_Link">
+        </link>
+        <joint name="wheel1_joint" type="revolute">
+        </joint>
+
+        <!-- Wheel RB -->
+    </model>
+</sdf>

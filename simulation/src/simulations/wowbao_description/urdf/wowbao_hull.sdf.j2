@@ -1,0 +1,419 @@
+<?xml version="1.0" ?>
+{# Jinja2 Template für wowbao.sdf - Parameter aus physical_static.yaml und sim_params.yaml #}
+<sdf version="1.7">
+    <model name="wowbao">
+        <static>false</static>
+        <pose>0 0 0 2.3562 0 0</pose>
+
+        <!-- Square Base -->
+        <link name="base_link">
+            <inertial>
+                <pose>7.82634169708696E-05 3.66518389137982E-05 0.0068167426737893 0 0 0</pose>
+                <mass>{{ chassis_mass | default(2.4) }}</mass>
+                <inertia>
+                  <ixx>{{ chassis_inertia_ixx | default(9.92047502462735E-05) }}</ixx>
+                  <ixy>{{ chassis_inertia_ixy | default(3.20099144678921E-08) }}</ixy>
+                  <ixz>{{ chassis_inertia_ixz | default(1.15869166655817E-05) }}</ixz>
+                  <iyy>{{ chassis_inertia_iyy | default(0.000292461515602123) }}</iyy>
+                  <iyz>{{ chassis_inertia_iyz | default(-2.92890751882614E-08) }}</iyz>
+                  <izz>{{ chassis_inertia_izz | default(0.000367604260834833) }}</izz>
+                </inertia>
+            </inertial>
+            <visual name="base_visual">
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <mesh>
+                        <uri>meshes/mecanum/base_link.STL</uri>
+                    </mesh>
+                </geometry>
+                <material>
+                    <ambient>1 1 1 1</ambient> <!-- Red -->
+                    <diffuse>1 1 1 1</diffuse>
+                    <specular>0.1 0.1 0.1 1</specular>
+                </material>
+            </visual>
+            <collision name="base_collision">
+                <geometry>
+                    <mesh>
+                        <uri>meshes/mecanum/base_link.STL</uri>
+                    </mesh>
+                </geometry>
+            </collision>          
+        </link>
+      
+
+        <!-- IMU-Link -->
+        <link name="imu_link">
+          <pose>{{ imu_xyz[0] | default(0) }} {{ imu_xyz[1] | default(0) }} {{ imu_xyz[2] | default(0.015) }} 0 0 -1.5708</pose>
+          <sensor name="imu_sensor" type="imu">
+            <always_on>true</always_on>
+            <gz_frame_id>imu_link</gz_frame_id>
+            <update_rate>100</update_rate>
+            <topic>/imu_raw_sim_time</topic>
+            <visualize>false</visualize>
+            <imu>
+              <angular_velocity>
+                <x><noise type="gaussian"><mean>0.0</mean><stddev>{{ imu_gyro_std | default(0.01) }}</stddev><bias_mean>0.2</bias_mean><bias_stddev>0.005</bias_stddev></noise></x>
+                <y><noise type="gaussian"><mean>0.0</mean><stddev>{{ imu_gyro_std | default(0.01) }}</stddev><bias_mean>0.6</bias_mean><bias_stddev>0.005</bias_stddev></noise></y>
+                <z><noise type="gaussian"><mean>0.0</mean><stddev>{{ imu_gyro_std | default(0.01) }}</stddev><bias_mean>-0.03</bias_mean><bias_stddev>0.005</bias_stddev></noise></z>
+              </angular_velocity>
+              <linear_acceleration>
+                <x><noise type="gaussian"><mean>0.0</mean><stddev>{{ imu_accel_std | default(0.05) }}</stddev><bias_mean>0.0</bias_mean><bias_stddev>0.00</bias_stddev></noise></x>
+                <y><noise type="gaussian"><mean>0.0</mean><stddev>{{ imu_accel_std | default(0.05) }}</stddev><bias_mean>0.0</bias_mean><bias_stddev>0.00</bias_stddev></noise></y>
+                <z><noise type="gaussian"><mean>0.0</mean><stddev>{{ imu_accel_std | default(0.05) }}</stddev><bias_mean>0.0</bias_mean><bias_stddev>0.00</bias_stddev></noise></z>
+              </linear_acceleration>
+            </imu>
+          </sensor>
+        </link>
+
+        <joint name="imu_joint" type="fixed">
+          <parent>base_link</parent>
+          <child>imu_link</child>
+          <pose>{{ imu_xyz[0] | default(0) }} {{ imu_xyz[1] | default(0) }} {{ imu_xyz[2] | default(0.015) }} 0 0 -1.5708</pose>
+        </joint>
+
+       
+        <link name="central_ball_Link">
+          <inertial>
+            <pose>{{ ball_x_pos | default(-0.067) }} 0 -0.018408 0 0 0</pose>  <!-- Zentrale Position zwischen den ursprünglichen Rädern -->
+            <mass>{{ ball_mass | default(0.0027757484777874534) }}</mass>  <!-- Masse parametrized -->
+            <inertia>
+              <ixx>{{ ball_inertia[0] | default(3.67629328541386E-06) }}</ixx>
+              <ixy>0.0</ixy>
+              <ixz>0.0</ixz>
+              <iyy>{{ ball_inertia[1] | default(5.80903210056483E-06) }}</iyy>
+              <iyz>0.0</iyz>
+              <izz>{{ ball_inertia[2] | default(3.6786318488588E-06) }}</izz>
+            </inertia>
+          </inertial>
+          <visual name="central_ball_visual">
+            <pose>{{ ball_x_pos | default(-0.067) }} 0 -0.018408 0 0 0</pose>
+            <geometry>
+              <sphere>
+                <radius>{{ wheel_radius | default(0.03) }}</radius>
+              </sphere>
+            </geometry>
+            <material>
+              <ambient>1 1 1 1</ambient>
+              <diffuse>1 1 1 1</diffuse>
+            </material>
+          </visual>
+          <collision name="central_ball_collision">
+            <pose>{{ ball_x_pos | default(-0.067) }} 0 -0.018408 0 0 0</pose>
+            <geometry>
+              <sphere>
+                <radius>{{ wheel_radius | default(0.03) }}</radius>
+              </sphere>
+            </geometry>
+            <surface>
+              <contact>
+                  <stiffness>{{ kp | default(1e7) }}</stiffness>
+                  <damping>{{ kd | default(1e3) }}</damping>
+                  <min_depth>{{ min_depth | default(0.0005) }}</min_depth>
+                  <max_vel>5.0</max_vel>
+                  <bullet>
+                    <soft_cfm>{{ soft_cfm | default(0.001) }}</soft_cfm>
+                    <soft_erp>{{ soft_erp | default(0.2) }}</soft_erp>
+                  </bullet>
+              </contact>
+              <friction>
+                  <mu>{{ ball_mu1 | default(0.3) }}</mu>
+                  <mu2>{{ ball_mu2 | default(0.25) }}</mu2>
+                  <slip1>{{ slip1 | default(0.05) }}</slip1>
+                  <slip2>{{ slip2 | default(0.05) }}</slip2>
+                  <bullet>
+                    <rolling_friction>{{ rolling_friction | default(0.01) }}</rolling_friction>
+                    <spinning_friction>{{ spinning_friction | default(0.005) }}</spinning_friction>
+                  </bullet>
+              </friction>
+            </surface>
+          </collision>
+        </link>
+
+        <joint name="central_ball_Joint_front" type="ball">
+          <parent>base_link</parent>
+          <child>central_ball_Link</child>
+          <pose>{{ ball_x_pos | default(-0.067) }} 0 -0.018408 0 0 0</pose>
+          <axis>
+            <xyz>1 0 0</xyz>  <!-- Erste Drehachse -->
+          </axis>
+          <axis2>
+            <xyz>0 1 0</xyz>  <!-- Zweite Drehachse -->
+          </axis2>
+        </joint>
+
+
+
+       <link name="central_ball_rear_Link">
+          <inertial>
+            <pose>{{ -(ball_x_pos | default(0.067)) }} 0 -0.018408 0 0 0</pose>  <!-- 后支撑球位置（前球的镜像） -->
+            <mass>{{ ball_mass | default(0.0027757484777874534) }}</mass>
+            <inertia>
+              <ixx>{{ ball_inertia[0] | default(3.67629328541386E-06) }}</ixx>
+              <ixy>0.0</ixy>
+              <ixz>0.0</ixz>
+              <iyy>{{ ball_inertia[1] | default(5.80903210056483E-06) }}</iyy>
+              <iyz>0.0</iyz>
+              <izz>{{ ball_inertia[2] | default(3.6786318488588E-06) }}</izz>
+            </inertia>
+          </inertial>
+          <visual name="central_ball_rear_visual">
+            <pose>{{ -(ball_x_pos | default(0.067)) }} 0 -0.018408 0 0 0</pose>
+            <geometry>
+              <sphere>
+                <radius>{{ wheel_radius | default(0.03) }}</radius>
+              </sphere>
+            </geometry>
+            <material>
+              <ambient>1 1 1 1</ambient>
+              <diffuse>1 1 1 1</diffuse>
+            </material>
+          </visual>
+          <collision name="central_ball_rear_collision">
+            <pose>{{ -(ball_x_pos | default(0.067)) }} 0 -0.018408 0 0 0</pose>
+            <geometry>
+              <sphere>
+                <radius>{{ wheel_radius | default(0.03) }}</radius>
+              </sphere>
+            </geometry>
+            <surface>
+              <contact>
+                  <stiffness>{{ kp | default(1e7) }}</stiffness>
+                  <damping>{{ kd | default(1e3) }}</damping>
+                  <min_depth>{{ min_depth | default(0.0005) }}</min_depth>
+                  <max_vel>5.0</max_vel>
+                  <bullet>
+                    <soft_cfm>{{ soft_cfm | default(0.001) }}</soft_cfm>
+                    <soft_erp>{{ soft_erp | default(0.2) }}</soft_erp>
+                  </bullet>
+              </contact>
+              <friction>
+                  <mu>{{ ball_mu1 | default(0.3) }}</mu>
+                  <mu2>{{ ball_mu2 | default(0.25) }}</mu2>
+                  <slip1>{{ slip1 | default(0.05) }}</slip1>
+                  <slip2>{{ slip2 | default(0.05) }}</slip2>
+                  <bullet>
+                    <rolling_friction>{{ rolling_friction | default(0.01) }}</rolling_friction>
+                    <spinning_friction>{{ spinning_friction | default(0.005) }}</spinning_friction>
+                  </bullet>
+              </friction>
+            </surface>
+          </collision>
+        </link>
+
+        <joint name="central_ball_rear_Joint" type="ball">
+          <parent>base_link</parent>
+          <child>central_ball_rear_Link</child>
+          <pose>{{ -(ball_x_pos | default(0.067)) }} 0 -0.018408 0 0 0</pose>
+          <axis>
+            <xyz>1 0 0</xyz>  <!-- Erste Drehachse -->
+          </axis>
+          <axis2>
+            <xyz>0 1 0</xyz>  <!-- Zweite Drehachse -->
+          </axis2>
+        </joint>
+
+
+
+        <!-- Wheel LB -->
+        <link name="wheel_lb_Link">
+          <inertial>
+            <pose>0.0 {{ wheel_separation/2/0.96 | default(0.1518/2) }} -0.018408 1.57 0 0</pose>
+            <mass>{{ wheel_mass | default(0.13878742388937267) }}</mass>
+            <inertia>
+              <ixx>{{ wheel_inertia[0] | default(3.67629328541386E-06) }}</ixx>
+              <ixy>0.0</ixy>
+              <ixz>0.0</ixz>
+              <iyy>{{ wheel_inertia[1] | default(5.80903210056483E-06) }}</iyy>
+              <iyz>0.0</iyz>
+              <izz>{{ wheel_inertia[2] | default(3.6786318488588E-06) }}</izz>
+            </inertia>
+          </inertial>
+          <visual name="wheel_lb_visual">
+            <pose>0.0 {{ wheel_separation/2/0.96 | default(0.1518/2) }} -0.018408 1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>{{ wheel_radius | default(0.03) }}</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <material>
+              <ambient>1 1 1 1</ambient>
+              <diffuse>1 1 1 1</diffuse>
+            </material>
+          </visual>
+          <collision name="wheel_lb_collision">
+            <pose>0.0 {{ wheel_separation/2/0.96 | default(0.1518/2) }} -0.018408 1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>{{ wheel_radius | default(0.03) }}</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <surface>
+              <contact>
+                  <!-- Removed ODE-specific tags, since Bullet is used -->
+                  <stiffness>{{ kp | default(1e7) }}</stiffness>  <!-- Reduced for Bullet -->
+                  <damping>{{ kd | default(1e3) }}</damping>      <!-- Reduced for Bullet -->
+                  <min_depth>{{ min_depth | default(0.0005) }}</min_depth>
+                  <max_vel>5.0</max_vel>
+                  <!-- Bullet-spezifische Parameter -->
+                  <bullet>
+                    <soft_cfm>{{ soft_cfm | default(0.001) }}</soft_cfm>
+                    <soft_erp>{{ soft_erp | default(0.2) }}</soft_erp>
+                  </bullet>
+              </contact>
+              <friction>
+                  <!-- Realistic friction values for wheels -->
+                  <fdir1>1 0 0</fdir1>  <!-- Direction of anisotropic friction -->
+                  <mu>{{ mu1| default(1.2) }}</mu>        <!-- Reduced from 10.8 -->
+                  <mu2>{{ mu2 | default(0.9) }}</mu2>      <!-- Reduced from 20.0 -->
+                  <slip1>{{ slip1 | default(0.1) }}</slip1>
+                  <slip2>{{ slip2 | default(0.1) }}</slip2>
+                  <!-- Bullet-spezifische Reibung -->
+                  <bullet>
+                    <rolling_friction>{{ rolling_friction | default(0.02) }}</rolling_friction>   
+                    <spinning_friction>{{ spinning_friction | default(0.01) }}</spinning_friction>  
+                  </bullet>
+              </friction>
+            </surface>
+          </collision>
+        </link>
+        
+        <joint name="wheel1_joint" type="revolute">
+          <parent>base_link</parent>
+          <child>wheel_lb_Link</child>
+          <pose>0.0 {{ wheel_separation/2 | default(0.1518/2) }} -0.018408 0 0 0</pose>
+          <axis>
+            <xyz>0 1 0</xyz>
+            <limit>
+              <lower>-1e+16</lower>
+              <upper>1e+16</upper>
+              <velocity>{{ max_velocity | default(20.0) }}</velocity>
+              <effort>{{ max_effort | default(1.0) }}</effort>
+            </limit>
+            <dynamics>
+              <damping>{{ damping_left | default(0.0) }}</damping>
+              <friction>{{ friction_left | default(0.0) }}</friction>
+            </dynamics>
+          </axis>
+        </joint>
+
+
+        <!-- Wheel RB -->
+        <link name="wheel_rb_Link">
+          <inertial>
+            <pose>0.0 -{{ wheel_separation/2/0.96 | default(0.1518/2) }} -0.018408 1.57 0 0</pose>
+            <mass>{{ wheel_mass | default(0.13878742388937267) }}</mass>
+            <inertia>
+              <ixx>{{ wheel_inertia[0] | default(3.67690880733038E-06) }}</ixx>
+              <ixy>0.0</ixy>
+              <ixz>0.0</ixz>
+              <iyy>{{ wheel_inertia[1] | default(5.81009054149328E-06) }}</iyy>
+              <iyz>0.0</iyz>
+              <izz>{{ wheel_inertia[2] | default(3.67928241656151E-06) }}</izz>
+            </inertia>
+          </inertial>
+          <visual name="wheel_rb_visual">
+            <pose>0.0 -{{ wheel_separation/2/0.96 | default(0.1518/2) }} {{ (lateral_asymmetry | default(0.0)) - 0.018408 | default(-0.018408) }} 1.57 0 0</pose>
+            
+            <geometry>
+              <cylinder>
+                <radius>{{ (wheel_radius | default(0.03)) + (lateral_asymmetry | default(0.0)) }}</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <material>
+              <ambient>1 1 1 1</ambient>
+              <diffuse>1 1 1 1</diffuse>
+            </material>
+          </visual>
+          <collision name="wheel_rb_collision">
+            <pose>0.0 -{{ wheel_separation/2 | default(0.1518/2) }} {{ (lateral_asymmetry | default(0.0)) - 0.018408 | default(-0.018408) }} 1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>{{ (wheel_radius | default(0.03)) + (lateral_asymmetry | default(0.0)) }}</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <surface>
+              <contact>
+                  <stiffness>{{ kp | default(1e7) }}</stiffness>  <!-- Reduced for Bullet -->
+                  <damping>{{ kd | default(1e3) }}</damping>      <!-- Reduced for Bullet -->
+                  <min_depth>{{ min_depth | default(0.0005) }}</min_depth>
+                  <max_vel>5.0</max_vel>
+                  <!-- Bullet-spezifische Parameter -->
+                  <bullet>
+                    <soft_cfm>{{ soft_cfm | default(0.001) }}</soft_cfm>
+                    <soft_erp>{{ soft_erp | default(0.2) }}</soft_erp>
+                  </bullet>
+              </contact>
+              <friction>
+                  <!-- Realistic friction values for wheels -->
+                  <fdir1>1 0 0</fdir1>  <!-- Direction of anisotropic friction -->
+                  <mu>{{ mu1 | default(1.2) }}</mu>        <!-- Reduced from 10.8 -->
+                  <mu2>{{ mu2 | default(0.9) }}</mu2>      <!-- Reduced from 20.0 -->
+                  <slip1>{{ slip1 | default(0.1) }}</slip1>
+                  <slip2>{{ slip2 | default(0.1) }}</slip2>
+                  <!-- Bullet-spezifische Reibung -->
+                  <bullet>
+                    <rolling_friction>{{ rolling_friction | default(0.02) }}</rolling_friction>    <!-- Rolling friction for cylinder -->
+                    <spinning_friction>{{ spinning_friction | default(0.01) }}</spinning_friction>
+                  </bullet>
+              </friction>
+            </surface>
+          </collision>
+        </link>
+
+        <joint name="wheel3_joint" type="revolute">
+          <parent>base_link</parent>
+          <child>wheel_rb_Link</child>
+          <pose>0.0 -{{ wheel_separation/2 | default(0.1518/2) }} {{ (lateral_asymmetry | default(0.0)) - 0.018408 | default(-0.018408) }} 0 3.14 0</pose>
+          <axis>
+            <xyz>0 1 0</xyz>
+            <limit>
+              <lower>-1e+16</lower>
+              <upper>1e+16</upper>
+              <velocity>{{ max_velocity | default(20.0) }}</velocity>
+              <effort>{{ max_effort | default(1.0) }}</effort>
+            </limit>
+            <dynamics>
+              <damping>{{ damping_right | default(0.0) }}</damping>
+              <friction>{{ friction_right | default(0.0) }}</friction>
+            </dynamics>
+          </axis>
+        </joint>
+
+      <plugin
+          filename="libignition-gazebo-diff-drive-system.so"
+          name="ignition::gazebo::systems::DiffDrive">
+          <left_joint>wheel1_joint</left_joint>
+          <right_joint>wheel3_joint</right_joint>
+          <wheel_radius>{{ (wheel_radius | default(0.03)) / (longitudinal_gain | default(1.0)) }}</wheel_radius>
+          <wheel_separation>{{ (wheel_separation | default(0.15182)) / (yaw_gain | default(1.0)) }}</wheel_separation>
+          <odom_publish_frequency>50</odom_publish_frequency>
+          <update_rate>30</update_rate>
+          <publish_odom_tf>true</publish_odom_tf>
+          <publish_wheel_tf>false</publish_wheel_tf>
+          <topic>cmd_vel_sim</topic>
+          <odom_topic>/odom_raw_encoder_clean</odom_topic>
+          <frame_id>odom</frame_id>      
+          <child_frame_id>base_footprint</child_frame_id>
+      </plugin>
+      
+    <plugin
+      filename="libignition-gazebo-joint-state-publisher-system.so"
+      name="ignition::gazebo::systems::JointStatePublisher">
+        <topic>/joint_states</topic>
+        <update_rate>50</update_rate>
+        <joint_name>wheel1_joint</joint_name>
+        <joint_name>wheel3_joint</joint_name>
+        
+    </plugin>
+
+      <plugin filename="libignition-gazebo-pose-publisher-system.so"
+              name="ignition::gazebo::systems::PosePublisher">
+      </plugin>
+
+    </model>
+</sdf>

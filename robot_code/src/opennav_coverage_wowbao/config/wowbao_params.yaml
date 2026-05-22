@@ -1,0 +1,16 @@
+coverage_server:
+  ros__parameters:
+    use_sim_time: False
+    default_headland_width: 0.3
+    robot_width: 0.2
+    operation_width: 0.2
+    min_turning_radius: 0.0
+    linear_curv_change: 100000.0
+    coordinates_in_cartesian_frame: true
+    default_allow_overlap: false
+    default_swath_angle_type: "SET_ANGLE"
+    default_swath_angle: 0.0 
+    turn_type: "RECTANGULAR"  
+    max_angular_velocity: 1.57  
+    turn_execution_time: 1.0 
+    enable_sharp_turns: true

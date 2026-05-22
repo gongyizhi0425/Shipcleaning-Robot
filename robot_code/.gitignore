@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+*.pyo
+
+build/
+log/
+
+# ROS Bags - alle rosbag Dateien und Ordner ignorieren
+rosbags/
+*.bag
+*.db3
+rosbag2_*/
+
+src/covariance/
+*.png
+src/covariance_*/
+
+figures/
+*.png
+figures_*/
+
+
+# RTK device/config folder (tracked previously) — ignore going forward
+/RTK/
+

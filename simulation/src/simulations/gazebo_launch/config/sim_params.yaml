@@ -1,0 +1,51 @@
+gazebo_launch:
+  spawn_x: 1.25
+  spawn_y: 1.25
+  spawn_z: 0.5
+  spawn_delay: 2
+  robot_description: wowbao.sdf
+  robot_name: wowbao
+  real_time_factor: 1.0
+physics:
+  mu1: 0.24094946831459152
+  mu2: 0.39893834240741305
+  spinning_friction: 0.09372486992122528
+  rolling_friction: 0.06435323786324344
+  kp: 4624962.628733781
+  kd: 657.6596676187185
+  min_depth: 0.0001
+  slip1: 0.0014247310654408772
+  slip2: 0.0014050383442381165
+  soft_cfm: 0.0006852690257560478
+  soft_erp: 0.7663775129469805
+  wheel_x_pos: -0.0006809389463671146
+  ball_x_pos: 0.1
+  wheel_mass: 10.5
+  ball_mass: 9.487134654701507e-07
+  wheel_inertia:
+  - 0.002
+  - 0.003
+  - 0.002
+  ball_inertia:
+  - 1.0e-08
+  - 1.0e-08
+  - 1.0e-08
+actuators:
+  motor_delay: 0.0
+  damping_left: 0.08326183461994312
+  damping_right: 0.025027562791693353
+  friction_left: 0.11011373486170019
+  friction_right: 0.08371715694839826
+  max_effort: 1.632626955480903
+  lateral_asymmetry: 0.00035691786382834425
+  longitudinal_gain: 1.0
+  yaw_gain: 1.0
+  imu_gyro_std: 0.0
+  imu_gyro_z_mean: 0.0
+  imu_gyro_z_bias_mean: 0.0
+  imu_gyro_z_bias_stddev: 0.0
+world:
+  contact_surface_layer: 0.0005
+  cfm: 0.0001
+  erp: 0.5
+  max_step_size: 0.001

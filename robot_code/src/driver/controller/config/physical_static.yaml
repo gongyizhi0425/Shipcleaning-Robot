@@ -1,0 +1,18 @@
+/**:
+  ros__parameters:
+    # STATUS: FIXED (Do not optimize)
+
+    chassis:
+      # From tank.xacro (base_chaais)
+      mass: 0.42014           # kg
+      inertia: [0.0020486, 0.0028608, 0.0042771] # ixx, iyy, izz
+      
+    wheels:
+      # From mecanum.py (wheel_diameter = 0.075)
+      radius_physical: 0.025 # m
+      # From mecanum.py (track_width)
+      separation_physical: 0.15182 # m
+      
+    sensors:
+      # From tank.xacro (imu_joint)
+      imu_xyz: [0.0, 0.0, 0.015] # Offset from base_link

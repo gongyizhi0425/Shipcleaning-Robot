@@ -1,0 +1,378 @@
+<?xml version="1.0" ?>
+<sdf version="1.7">
+    <model name="wowbao">
+        <static>false</static> <!-- Set to the 'true' if the model is to be set in place! -->
+        <pose>0 0 0.2 0 0 0</pose>
+
+        <!-- Square Base -->
+        <link name="base_link">
+            <inertial>
+                <pose>7.82634169708696E-05 3.66518389137982E-05 0.0068167426737893 0 0 0</pose>
+                <mass>0.0358044299185</mass>
+                <inertia>
+                  <ixx>9.92047502462735E-05</ixx>
+                  <ixy>3.20099144678921E-08</ixy>
+                  <ixz>1.15869166655817E-05</ixz>
+                  <iyy>0.000292461515602123</iyy>
+                  <iyz>-2.92890751882614E-08</iyz>
+                  <izz>0.000367604260834833</izz>
+                </inertia>
+            </inertial>
+            <visual name="base_visual">
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <mesh>
+                        <uri>meshes/mecanum/base_link.STL</uri>
+                    </mesh>
+                </geometry>
+                <material>
+                    <ambient>1 1 1 1</ambient> <!-- Red -->
+                    <diffuse>1 1 1 1</diffuse>
+                    <specular>0.1 0.1 0.1 1</specular>
+                </material>
+            </visual>
+            <collision name="base_collision">
+                <geometry>
+                    <mesh>
+                        <uri>meshes/mecanum/base_link.STL</uri>
+                    </mesh>
+                </geometry>
+            </collision>          
+        </link>
+      
+
+        <!-- IMU-Link -->
+        <link name="imu_link">
+          <pose>0 0 0.015 0 0 -1.5708</pose>
+          <sensor name="imu_sensor" type="imu">
+            <always_on>true</always_on>
+            <gz_frame_id>imu_link</gz_frame_id>
+            <update_rate>100</update_rate>
+            <topic>/imu_corrected</topic>
+            <visualize>false</visualize>
+            <imu>
+              <angular_velocity>
+                <x><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></x>
+                <y><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></y>
+                <z><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></z>
+              </angular_velocity>
+              <linear_acceleration>
+                <x><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></x>
+                <y><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></y>
+                <z><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></z>
+              </linear_acceleration>
+            </imu>
+          </sensor>
+        </link>
+
+        <joint name="imu_joint" type="fixed">
+          <parent>base_link</parent>
+          <child>imu_link</child>
+          <pose>0 0 0.1116 0 0 -1.5708</pose>
+        </joint>
+
+        <!-- Wheel LF -->
+        <link name="wheel_lf_Link">
+          <inertial>
+            <pose>0.067052 0.07591 -0.018408 1.57 0 0</pose>
+            <mass>0.013878742388937267</mass>
+            <inertia>
+              <ixx>3.67678518315829E-06</ixx>
+              <ixy>-1.42189561270372E-09</ixy>
+              <ixz>-1.20320324868622E-08</ixz>
+              <iyy>5.81008995754212E-06</iyy>
+              <iyz>1.72329758812212E-09</iyz>
+              <izz>3.67939460898329E-06</izz>
+            </inertia>
+          </inertial>
+          <visual name="wheel_lf_visual">
+            <pose>0.067052 0.07591 -0.018408 1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>0.025</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <material>
+              <ambient>1 1 1 1</ambient>
+              <diffuse>1 1 1 1</diffuse>
+            </material>
+          </visual>
+          <collision name="wheel_lf_collision">
+            <pose>0.067052 0.07591 -0.018408 1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>0.025</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <surface>
+              <contact>
+                <ode>
+                  <kp>1e8</kp>
+                  <kd>1e4</kd>
+                  <min_depth>0.002</min_depth>
+                  <max_vel>0.5</max_vel>
+                </ode>
+              </contact>
+              <friction>
+                <ode>
+                  <fdir1>1 0 0</fdir1>
+                  <mu>10.8</mu>
+                  <mu2>20.0</mu2>
+                  <slip1>0.002</slip1>
+                  <slip2>0.005</slip2>
+                </ode>
+              </friction>
+            </surface>
+          </collision>
+        </link>
+        <joint name="wheel_lf_Joint" type="revolute">
+          <parent>base_link</parent>
+          <child>wheel_lf_Link</child>
+          <pose>0.067052 0.07591 -0.018408 3.14159 0 0</pose>
+          <axis>
+            <xyz>0 1 0</xyz>
+            <limit>
+              <lower>-1e+16</lower>
+              <upper>1e+16</upper>
+            </limit>
+          </axis>
+        </joint>
+
+
+        <!-- Wheel RF -->
+        <link name="wheel_rf_Link">
+          <inertial>
+            <pose>0.067052 -0.07591 -0.018408 -1.57 0 0</pose>
+            <mass>0.013878742388937267</mass>
+            <inertia>
+              <ixx>3.67635322071944E-06</ixx>
+              <ixy>1.49075106320551E-09</ixy>
+              <ixz>-1.20440562033349E-08</ixz>
+              <iyy>5.80905053329656E-06</iyy>
+              <iyz>-1.7316728972649E-09</iyz>
+              <izz>3.67859542953002E-06</izz>
+            </inertia>
+          </inertial>
+          <visual name="wheel_rf_visual">
+            <pose>0.067052 -0.07591 -0.018408 -1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>0.025</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <material>
+              <ambient>1 1 1 1</ambient>
+              <diffuse>1 1 1 1</diffuse>
+            </material>
+          </visual>
+          <collision name="wheel_rf_collision">
+            <pose>0.067052 -0.07591 -0.018408 -1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>0.025</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <surface>  
+              <contact>
+                <ode>
+                  <kp>1e2</kp>
+                  <kd>1e1</kd>
+                  <min_depth>0.002</min_depth>
+                  <max_vel>0.5</max_vel>
+                </ode>
+              </contact>
+              <friction>
+                <ode>
+                  <fdir1>1 0 0</fdir1>
+                  <mu>10.8</mu>
+                  <mu2>20.0</mu2>
+                  <slip1>0.002</slip1>
+                  <slip2>0.005</slip2>
+                </ode>
+              </friction>
+            </surface>
+          </collision>
+        </link>
+        <joint name="wheel_rf_Joint" type="revolute">
+          <parent>base_link</parent>
+          <child>wheel_rf_Link</child>
+          <pose>0.067052 -0.07591 -0.018408 0 0 0</pose>
+          <axis>
+            <xyz>0 1 0</xyz>
+            <limit>
+              <lower>-1e+16</lower>
+              <upper>1e+16</upper>
+            </limit>
+          </axis>
+        </joint>
+
+        <!-- Wheel LB -->
+        <link name="wheel_lb_Link">
+          <inertial>
+            <pose>-0.067052 0.07591 -0.018408 1.57 0 0</pose>
+            <mass>0.013878742388937267</mass>
+            <inertia>
+              <ixx>3.67629328541386E-06</ixx>
+              <ixy>1.48552620491244E-09</ixy>
+              <ixz>1.20977149812926E-08</ixz>
+              <iyy>5.80903210056483E-06</iyy>
+              <iyz>1.72555302795062E-09</iyz>
+              <izz>3.6786318488588E-06</izz>
+            </inertia>
+          </inertial>
+          <visual name="wheel_lb_visual">
+            <pose>-0.067052 0.07591 -0.018408 1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>0.025</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <material>
+              <ambient>1 1 1 1</ambient>
+              <diffuse>1 1 1 1</diffuse>
+            </material>
+          </visual>
+          <collision name="wheel_lb_collision">
+            <pose>-0.067052 0.07591 -0.018408 1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>0.025</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <surface>
+              <contact>
+                <ode>
+                  <kp>1e2</kp>
+                  <kd>1e1</kd>
+                  <min_depth>0.002</min_depth>
+                  <max_vel>0.5</max_vel>
+                </ode>
+              </contact>
+              <friction>
+                <ode>
+                  <fdir1>1 0 0</fdir1>
+                  <mu>10.8</mu>
+                  <mu2>20.0</mu2>
+                  <slip1>0.002</slip1>
+                  <slip2>0.005</slip2>
+                </ode>
+              </friction>
+            </surface>
+          </collision>
+        </link>
+        <joint name="wheel1_joint" type="revolute">
+          <parent>base_link</parent>
+          <child>wheel_lb_Link</child>
+          <pose>-0.067052 0.07591 -0.018408 0 0 0</pose>
+          <axis>
+            <xyz>0 -1 0</xyz>
+            <limit>
+              <lower>-1e+16</lower>
+              <upper>1e+16</upper>
+            </limit>
+          </axis>
+        </joint>
+
+        <!-- Wheel RB -->
+        <link name="wheel_rb_Link">
+          <inertial>
+            <pose>-0.067052 -0.07591 -0.018408 -1.57 0 0</pose>
+            <mass>0.013878742388937267</mass>
+            <inertia>
+              <ixx>3.67690880733038E-06</ixx>
+              <ixy>-1.42614754024296E-09</ixy>
+              <ixz>1.19925568848388E-08</ixz>
+              <iyy>5.81009054149328E-06</iyy>
+              <iyz>-1.72488948912739E-09</iyz>
+              <izz>3.67928241656151E-06</izz>
+            </inertia>
+          </inertial>
+          <visual name="wheel_rb_visual">
+            <pose>-0.067052 -0.07591 -0.018408 -1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>0.025</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <material>
+              <ambient>1 1 1 1</ambient>
+              <diffuse>1 1 1 1</diffuse>
+            </material>
+          </visual>
+          <collision name="wheel_rb_collision">
+            <pose>-0.067052 -0.07591 -0.018408 -1.57 0 0</pose>
+            <geometry>
+              <cylinder>
+                <radius>0.025</radius>
+                <length>0.04</length>
+              </cylinder>
+            </geometry>
+            <surface>
+              <contact>
+                <ode>
+                  <kp>1e8</kp>
+                  <kd>1e4</kd>
+                  <min_depth>0.002</min_depth>
+                  <max_vel>0.5</max_vel>
+                </ode>
+              </contact>
+              <friction>
+                <ode>
+                  <fdir1>1 0 0</fdir1>
+                  <mu>10.8</mu>
+                  <mu2>20.0</mu2>
+                  <slip1>0.002</slip1>
+                  <slip2>0.005</slip2>
+                </ode>
+              </friction>
+            </surface>
+          </collision>
+        </link>
+        <joint name="wheel3_joint" type="revolute">
+          <parent>base_link</parent>
+          <child>wheel_rb_Link</child>
+          <pose>-0.067052 -0.07591 -0.018408 0 0 0</pose>
+          <axis>
+            <xyz>0 1 0</xyz>
+            <limit>
+              <lower>-1e+16</lower>
+              <upper>1e+16</upper>
+            </limit>
+          </axis>
+        </joint>
+
+
+      <plugin
+        filename="libignition-gazebo-diff-drive-system.so"
+        name="ignition::gazebo::systems::DiffDrive">
+        <left_joint>wheel3_joint</left_joint>
+        <left_joint>wheel1_joint</left_joint>
+        <right_joint>wheel_rf_joint</right_joint>
+        <right_joint>wheel3_joint</right_joint>
+        <wheel_separation>0.15182</wheel_separation>
+        <wheel_radius>0.025</wheel_radius>
+        <odom_publish_frequency>30</odom_publish_frequency>
+        <topic>cmd_vel_sim</topic>
+        <odom_topic>/odom_raw_swapped</odom_topic>
+        <frame_id>odom_raw</frame_id>      
+        <child_frame_id>base_link</child_frame_id>
+        <qos>
+          <reliability>reliable</reliability>
+          <durability>volatile</durability>
+        </qos>
+      </plugin>
+
+
+      <plugin filename="libignition-gazebo-pose-publisher-system.so"
+              name="ignition::gazebo::systems::PosePublisher">
+      </plugin>
+
+    </model>
+</sdf>

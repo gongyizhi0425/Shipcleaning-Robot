@@ -1,0 +1,20 @@
+# src/driver/controller/config/sim_params.yaml
+# STATUS: OPTIMIZABLE (Phase 1)
+
+physics:
+  # Friction interaction (Tank tracks usually have high friction)
+  mu1: 0.85 
+  mu2: 0.85
+  
+  # Contact stiffness (High = Hard plastic, Low = Spongy)
+  kp: 100000.0
+  kd: 1.0
+
+actuators:
+  # Latency: The time between "cmd_vel" and "motor moves"
+  motor_delay: 0.1 # seconds (Start guess)
+  
+noise:
+  # Sensor imperfections
+  imu_accel_std: 0.017
+  imu_gyro_std: 0.002

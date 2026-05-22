@@ -1,0 +1,160 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e1f5fe', 'primaryTextColor': '#01579b', 'primaryBorderColor': '#0288d1', 'lineColor': '#0288d1', 'secondaryColor': '#fff3e0', 'tertiaryColor': '#e8f5e9'}}}%%
+
+graph TB
+    subgraph Input["🎮 输入层 / Input Layer"]
+        JOY["游戏手柄<br/>joystick_control.py<br/>/dev/input/js0"]
+        KB["键盘控制<br/>keyboard_control.py<br/>WASD"]
+        NAV2["Nav2 导航栈<br/>Planner + Controller"]
+        APP["上层应用<br/>巡线 / 追踪 / YOLO / LLM"]
+    end
+
+    subgraph ControlCmd["🕹️ 控制指令层 / Command Layer"]
+        CMDVEL["/controller/cmd_vel<br/>geometry_msgs/Twist"]
+        SETMOTOR["/ros_robot_controller/set_motor<br/>ros_robot_controller_msgs/MotorsState"]
+    end
+
+    subgraph RealRobot["🔧 真实机器人 / Real Robot"]
+        MOTOR_DRIVER["motor_driver<br/>逆运动学"]
+        ROS_ROBOT_CTRL["ros_robot_controller<br/>串口 ↔ STM32"]
+        STM32["STM32 主板"]
+        REAL_MOTOR["真实电机/编码器"]
+        REAL_IMU["真实 IMU"]
+        REAL_LIDAR["激光雷达"]
+        REAL_CAM["深度相机"]
+        REAL_UWB["UWB 定位标签"]
+    end
+
+    subgraph SimBridge["🌉 仿真桥接层 / Simulation Bridge<br/>(Hardware-in-the-Loop)"]
+        MOTOR_EDGE["motor_edge_node.py<br/>rps → Twist 转换"]
+        CMDVEL_SIM["/cmd_vel_sim"]
+        IMU_CORR["imu_corrected_covariance.py<br/>时间戳修正 + 协方差注入"]
+        JOINT_REPUB["joint_state_republisher.py<br/>左轮反转 + 高斯噪声"]
+        POSE_FILTER["pose_filter.py<br/>Ground Truth → UWB 模拟"]
+        POSE_VIZ["pose_filter_viz.py<br/>可视化"]
+        FORCE["apply_downward_force.py<br/>下压力模拟(Hull)"]
+    end
+
+    subgraph Gazebo["🌍 Gazebo 仿真引擎 / Ignition Fortress"]
+        DIFFDRIVE["DiffDrive Plugin<br/>差分驱动"]
+        IMU_PLUGIN["IMU Plugin<br/>100Hz"]
+        JOINT_PLUGIN["JointState Publisher<br/>50Hz"]
+        POSE_PLUGIN["Pose Publisher<br/>Ground Truth"]
+        PHYSICS["Bullet 物理引擎<br/>plate / hull 场景"]
+        SDF["wowbao.sdf / wowbao_hull.sdf<br/>Jinja2 参数化"]
+    end
+
+    subgraph StateEst["📡 状态估计层 / State Estimation"]
+        REAL_MOTION["real_motion_model.py<br/>编码器 → /odom_rough"]
+        FAKE_MOTION["fake_motion_model.py<br/>仿真速度积分"]
+        EKF_LOCAL["Local EKF<br/>ekf.yaml<br/>odom_rough + imu<br/>→ /odom"]
+        EKF_GLOBAL["Global EKF<br/>ekf_global.yaml<br/>uwb_pose + /odom<br/>→ map→odom TF"]
+        RF2O["RF2O 激光里程计<br/>/odom_rf2o"]
+    end
+
+    subgraph NavStack["🧭 导航与应用层 / Navigation & Apps"]
+        SLAM["slam_toolbox / RTABMap<br/>→ /map"]
+        NAV2_STACK["Nav2 Stack<br/>AMCL + Planner + Controller"]
+        COVERAGE["OpenNav Coverage<br/>fields2cover<br/>全覆盖路径规划"]
+        TF["TF Tree<br/>map → odom → base_footprint → base_link"]
+    end
+
+    subgraph Logging["💾 数据收集层 / Data Logging"]
+        ROSBAG_REAL["robot_code: record_rosbag.launch.py"]
+        ROSBAG_SIM["simulation: record_rosbag.launch.py"]
+        BAG_TOPICS["录制话题:<br/>/cmd_vel, /imu_raw, /odom,<br/>/uwb_pose, /joint_states,<br/>/tf, /tf_static"]
+        PLOTTER["rosbag_plotter<br/>协方差 + 轨迹可视化"]
+        OPTIMIZER["sim_physics_optimizer.py<br/>sim_actuator_optimizer.py<br/>参数自动优化"]
+    end
+
+    %% === 输入 → 控制指令 ===
+    JOY --> CMDVEL
+    KB --> CMDVEL
+    NAV2 --> CMDVEL
+    APP --> CMDVEL
+    CMDVEL --> SETMOTOR
+
+    %% === 真实机器人链路 ===
+    SETMOTOR --> MOTOR_DRIVER
+    MOTOR_DRIVER --> ROS_ROBOT_CTRL
+    ROS_ROBOT_CTRL --> STM32
+    STM32 --> REAL_MOTOR
+    REAL_MOTOR --> |编码器反馈| REAL_MOTION
+    REAL_IMU --> |/imu_raw| EKF_LOCAL
+    REAL_LIDAR --> |/scan| RF2O
+    REAL_LIDAR --> SLAM
+    REAL_UWB --> |/uwb_pose| EKF_GLOBAL
+    REAL_CAM --> APP
+
+    %% === 仿真桥接链路 ===
+    SETMOTOR -.->|HIL| MOTOR_EDGE
+    CMDVEL -.->|测试直接注入| CMDVEL_SIM
+    MOTOR_EDGE --> CMDVEL_SIM
+    CMDVEL_SIM --> DIFFDRIVE
+
+    DIFFDRIVE --> |/odom_raw_encoder_clean| EKF_LOCAL
+    JOINT_PLUGIN --> |/joint_states_sim| JOINT_REPUB
+    JOINT_REPUB --> |/joint_states| REAL_MOTION
+    IMU_PLUGIN --> |/imu_raw_sim_time| IMU_CORR
+    IMU_CORR --> |/ros_robot_controller/imu_raw| EKF_LOCAL
+    POSE_PLUGIN --> |/world/default/pose/info| POSE_FILTER
+    POSE_FILTER --> |/uwb_pose| EKF_GLOBAL
+    POSE_FILTER --> POSE_VIZ
+    POSE_VIZ --> |/uwb_pose_viz| PLOTTER
+    FORCE --> PHYSICS
+
+    %% === Gazebo 内部 ===
+    DIFFDRIVE --> PHYSICS
+    PHYSICS --> IMU_PLUGIN
+    PHYSICS --> JOINT_PLUGIN
+    PHYSICS --> POSE_PLUGIN
+    SDF --> DIFFDRIVE
+    SDF --> PHYSICS
+
+    %% === 状态估计内部 ===
+    REAL_MOTION --> |/odom_rough| EKF_LOCAL
+    FAKE_MOTION --> |仿真 /odom_rough| EKF_LOCAL
+    EKF_LOCAL --> |/odom| EKF_GLOBAL
+    EKF_LOCAL --> |TF: odom→base| TF
+    EKF_GLOBAL --> |TF: map→odom| TF
+    RF2O --> EKF_LOCAL
+
+    %% === 导航与应用 ===
+    SLAM --> NAV2_STACK
+    EKF_LOCAL --> NAV2_STACK
+    EKF_GLOBAL --> NAV2_STACK
+    NAV2_STACK --> COVERAGE
+    TF --> NAV2_STACK
+
+    %% === 数据收集 ===
+    CMDVEL --> ROSBAG_REAL
+    CMDVEL --> ROSBAG_SIM
+    EKF_LOCAL --> ROSBAG_REAL
+    EKF_LOCAL --> ROSBAG_SIM
+    EKF_GLOBAL --> ROSBAG_REAL
+    EKF_GLOBAL --> ROSBAG_SIM
+    IMU_CORR --> ROSBAG_SIM
+    POSE_FILTER --> ROSBAG_SIM
+    JOINT_REPUB --> ROSBAG_SIM
+    ROSBAG_REAL --> BAG_TOPICS
+    ROSBAG_SIM --> BAG_TOPICS
+    BAG_TOPICS --> PLOTTER
+    BAG_TOPICS --> OPTIMIZER
+
+    %% === 样式定义 ===
+    classDef inputStyle fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef cmdStyle fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef realStyle fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    classDef bridgeStyle fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    classDef gazeboStyle fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef stateStyle fill:#e0f2f1,stroke:#00796b,stroke-width:2px
+    classDef navStyle fill:#fff8e1,stroke:#ffa000,stroke-width:2px
+    classDef logStyle fill:#eceff1,stroke:#455a64,stroke-width:2px
+
+    class JOY,KB,NAV2,APP inputStyle
+    class CMDVEL,SETMOTOR cmdStyle
+    class MOTOR_DRIVER,ROS_ROBOT_CTRL,STM32,REAL_MOTOR,REAL_IMU,REAL_LIDAR,REAL_CAM,REAL_UWB realStyle
+    class MOTOR_EDGE,CMDVEL_SIM,IMU_CORR,JOINT_REPUB,POSE_FILTER,POSE_VIZ,FORCE bridgeStyle
+    class DIFFDRIVE,IMU_PLUGIN,JOINT_PLUGIN,POSE_PLUGIN,PHYSICS,SDF gazeboStyle
+    class REAL_MOTION,FAKE_MOTION,EKF_LOCAL,EKF_GLOBAL,RF2O stateStyle
+    class SLAM,NAV2_STACK,COVERAGE,TF navStyle
+    class ROSBAG_REAL,ROSBAG_SIM,BAG_TOPICS,PLOTTER,OPTIMIZER logStyle

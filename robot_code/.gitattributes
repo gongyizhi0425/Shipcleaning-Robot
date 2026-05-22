@@ -1,0 +1,17 @@
+src/large_models/large_models/resources/models/FastSAM-x.pt filter=lfs diff=lfs merge=lfs -text
+src/simulations/mentorpi_description/meshes/tank/wheel_link.stl filter=lfs diff=lfs merge=lfs -text
+src/p2117_ros/launch/core filter=lfs diff=lfs merge=lfs -text
+src/example/example/mediapipe_example/model/pose_landmarker.task filter=lfs diff=lfs merge=lfs -text
+src/example/example/mediapipe_example/model/face_stylizer.task filter=lfs diff=lfs merge=lfs -text
+src/example/example/mediapipe_example/model/classifier.tflite filter=lfs diff=lfs merge=lfs -text
+src/deptrum-ros-driver-aurora930-aarch64-0.2.11-source.tar.gz filter=lfs diff=lfs merge=lfs -text
+src/example/example/yolov5_detect/yolov5s.engine filter=lfs diff=lfs merge=lfs -text
+src/example/example/yolov5_detect/garbage_classification_640s_7_0.engine filter=lfs diff=lfs merge=lfs -text
+src/simulations/mentorpi_description/meshes/tank/base_chaais.STL filter=lfs diff=lfs merge=lfs -text
+src/example/example/yolov5_detect/traffic_signs_640s_7_0.engine filter=lfs diff=lfs merge=lfs -text
+src/yolov5_ros2/config/yolov5s.pt filter=lfs diff=lfs merge=lfs -text
+src/app/app/model/hand_landmark_sparse_Nx3x224x224.onnx filter=lfs diff=lfs merge=lfs -text
+src/deptrum-ros-driver-aurora930/ext/deptrum-stream-aurora900-linux-aarch64-v1.1.22-18.04/samples/bin/libdeptrum_stream_aurora900.so.1.1.22 filter=lfs diff=lfs merge=lfs -text
+src/deptrum-ros-driver-aurora930/ext/deptrum-stream-aurora900-linux-aarch64-v1.1.22-18.04/samples/bin/libdeptrum_stream_aurora900.so filter=lfs diff=lfs merge=lfs -text
+src/deptrum-ros-driver-aurora930/ext/deptrum-stream-aurora900-linux-aarch64-v1.1.22-18.04/lib/libdeptrum_stream_aurora900.so.1.1.22 filter=lfs diff=lfs merge=lfs -text
+src/deptrum-ros-driver-aurora930/ext/deptrum-stream-aurora900-linux-aarch64-v1.1.22-18.04/lib/libdeptrum_stream_aurora900.so filter=lfs diff=lfs merge=lfs -text
